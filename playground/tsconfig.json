@@ -12,7 +12,6 @@
     "noImplicitReturns": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
       "pascal-tokenizer": ["../packages/tokenizer/dist/index.d.ts"],
       "pascal-parser": ["../packages/parser/dist/index.d.ts"],
