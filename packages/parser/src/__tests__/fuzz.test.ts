@@ -5,7 +5,7 @@
 // the net that catches it. Three input distributions are used: arbitrary
 // unicode noise, Pascal-flavored token soup (much more likely to reach deep
 // parser states), and mutated valid programs (near-misses).
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { parse, parseWithRecovery, isValid } from '../parser';
 import { TokenizeError } from 'pascal-tokenizer';
 import { ParseError } from '../types';
@@ -136,24 +136,24 @@ const mutatedProgram = fc
 // --- properties --------------------------------------------------------------
 
 describe('fuzz: parse() never crashes (only typed diagnostics escape)', () => {
-  it('holds for arbitrary unicode strings', () => {
-    fc.assert(fc.property(fc.string({ unit: 'binary', maxLength: 200 }), parseNeverCrashes), {
+  it('holds for arbitrary unicode strings', async () => {
+    await fc.assert(fc.property(fc.string({ unit: 'binary', maxLength: 200 }), parseNeverCrashes), {
       numRuns: NUM_RUNS,
     });
   });
 
-  it('holds for Pascal-flavored token soup', () => {
-    fc.assert(fc.property(tokenSoup, parseNeverCrashes), { numRuns: NUM_RUNS });
+  it('holds for Pascal-flavored token soup', async () => {
+    await fc.assert(fc.property(tokenSoup, parseNeverCrashes), { numRuns: NUM_RUNS });
   });
 
-  it('holds for mutated valid programs (near-misses)', () => {
-    fc.assert(fc.property(mutatedProgram, parseNeverCrashes), { numRuns: NUM_RUNS });
+  it('holds for mutated valid programs (near-misses)', async () => {
+    await fc.assert(fc.property(mutatedProgram, parseNeverCrashes), { numRuns: NUM_RUNS });
   });
 });
 
 describe('fuzz: parseWithRecovery() returns diagnostics as values', () => {
-  it('never crashes, and every collected error is a ParseError', () => {
-    fc.assert(
+  it('never crashes, and every collected error is a ParseError', async () => {
+    await fc.assert(
       fc.property(fc.oneof(tokenSoup, mutatedProgram), (input) => {
         let result;
         try {
@@ -175,8 +175,8 @@ describe('fuzz: parseWithRecovery() returns diagnostics as values', () => {
 });
 
 describe('fuzz: isValid() is total', () => {
-  it('returns a boolean for any input, never throws', () => {
-    fc.assert(
+  it('returns a boolean for any input, never throws', async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(fc.string({ unit: 'binary', maxLength: 200 }), tokenSoup, mutatedProgram),
         (input) => {
@@ -189,8 +189,8 @@ describe('fuzz: isValid() is total', () => {
 });
 
 describe('fuzz: generated-valid programs parse successfully', () => {
-  it('every program from the valid generator is accepted', () => {
-    fc.assert(
+  it('every program from the valid generator is accepted', async () => {
+    await fc.assert(
       fc.property(validProgram, (source) => {
         const ast = parse(source);
         expect(ast.type).toBe('Program');
