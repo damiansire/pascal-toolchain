@@ -97,7 +97,7 @@ anything published from another repo → exact pin.
 
 `.github/workflows/ci.yml` runs on every PR:
 
-- `build-test` across a Node matrix (18, 20, 22): build in dependency order,
+- `build-test` across a Node matrix (22, 24): build in dependency order,
   full test suite, and **type-tests** of the public API (`npm run test:types`,
   tsd against each package's built `.d.ts`).
 - `bundle-size`: `npm run size` enforces the per-package budget in
