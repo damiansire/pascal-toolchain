@@ -41,10 +41,7 @@ export interface Program extends ASTNode {
  * every field is optional and any combination is representable.
  */
 export type Declaration =
-  | VariableDeclaration
-  | FunctionDeclaration
-  | ProcedureDeclaration
-  | ConstantDeclaration;
+  VariableDeclaration | FunctionDeclaration | ProcedureDeclaration | ConstantDeclaration;
 
 /** A `var` declaration: `name: varType`, optionally `array[low..high] of varType`. */
 export interface VariableDeclaration extends ASTNode {
