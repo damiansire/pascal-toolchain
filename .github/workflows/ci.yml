@@ -59,3 +59,41 @@ jobs:
 
       - name: Bundle-size budget
         run: npm run size
+
+  # The playground has its own lockfile, so the jobs above do not cover it.
+  playground:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          # Same version pages.yml uses to build what it deploys.
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            playground/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      # The playground typechecks against the .d.ts files the packages build.
+      - name: Build packages
+        run: npm run build
+
+      - name: Install playground
+        working-directory: playground
+        run: npm ci
+
+      - name: Typecheck playground
+        working-directory: playground
+        run: npm run typecheck
+
+      - name: Test playground
+        working-directory: playground
+        run: npm test
+
+      - name: Build playground
+        working-directory: playground
+        run: npm run build
