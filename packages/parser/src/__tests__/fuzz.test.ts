@@ -21,6 +21,7 @@ function parseNeverCrashes(input: string): void {
     if (!(e instanceof ParseError) && !(e instanceof TokenizeError)) {
       throw new Error(
         `parse() leaked a non-diagnostic exception for input ${JSON.stringify(input)}: ${String(e)}`,
+        { cause: e },
       );
     }
   }
