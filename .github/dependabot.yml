@@ -1,0 +1,122 @@
+version: 2
+updates:
+  # The toolchain packages (npm workspaces share this lockfile).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Majors come one per PR, so the default of 5 would let a few pending ones
+    # block every other update.
+    open-pull-requests-limit: 10
+    # The manifests under packages/ are published: touch them only when the new
+    # version is outside the declared range, not on every patch.
+    versioning-strategy: increase-if-necessary
+    groups:
+      # ts-jest and @types/jest follow the jest major.
+      jest-major:
+        patterns:
+          - jest
+          - ts-jest
+          - '@types/jest'
+        update-types:
+          - major
+      # Without majors: one that cannot be installed yet would hold back the rest.
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The packages of this repo depend on each other, and Changesets writes
+      # those ranges when it versions them.
+      - dependency-name: 'pascal-*'
+      # typescript-eslint accepts typescript <6.1.0 and ts-jest accepts <7, so
+      # with TypeScript 7 `npm ci` fails. Remove this entry when both accept the
+      # latest major:
+      #   npm view typescript-eslint peerDependencies.typescript
+      #   npm view ts-jest peerDependencies.typescript
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # These need a newer Node than the lowest one CI runs them on (18; 20 for
+      # size-limit). Remove each entry when ci.yml satisfies:
+      #   npm view <package> engines.node
+      - dependency-name: eslint
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@eslint/js'
+        update-types:
+          - version-update:semver-major
+      - dependency-name: fast-check
+        update-types:
+          - version-update:semver-major
+      - dependency-name: size-limit
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@size-limit/*'
+        update-types:
+          - version-update:semver-major
+      # Changesets 3 needs Node 22 and changesets/action v2, and release.yml runs
+      # Node 20 with v1: the three move together, by hand. Remove this entry (and
+      # the one for the action below) after that move:
+      #   npm view @changesets/cli engines.node
+      - dependency-name: '@changesets/cli'
+        update-types:
+          - version-update:semver-major
+      # These types follow the Node line the packages support, not the newest one:
+      # with newer types, code that calls an API missing from that line compiles.
+      # Raise the major by hand together with `engines`.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+
+  # The playground has its own lockfile, outside the workspaces.
+  - package-ecosystem: npm
+    directory: /playground
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # vitest 5 needs Node 22.12 and the playground runs on Node 20 (pages.yml).
+      # Remove these when that workflow satisfies:
+      #   npm view vitest engines.node
+      - dependency-name: vitest
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@vitest/*'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
+    ignore:
+      # v2 renames the inputs release.yml uses (version, publish) and only works
+      # with Changesets 3. See the @changesets/cli entry above.
+      - dependency-name: changesets/action
+        update-types:
+          - version-update:semver-major
