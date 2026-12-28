@@ -3,8 +3,10 @@ name: Release
 # Opens a "Version Packages" PR when changesets are present, and publishes the
 # changed packages to npm once that PR is merged.
 #
-# Requires a repo secret `NPM_TOKEN` — a granular npm access token with
-# read/write to the packages and the "bypass 2FA" option enabled.
+# npm authenticates this workflow through trusted publishing (OIDC, hence
+# `id-token: write`) in every package that has it configured on npmjs.com.
+# The others still use the repo secret `NPM_TOKEN`: a granular npm access token
+# with read/write to the packages and the "bypass 2FA" option enabled.
 
 on:
   push:
@@ -13,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
 
 jobs:
   release:
